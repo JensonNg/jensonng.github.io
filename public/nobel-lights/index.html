@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nobel Lights Walk</title>
+<meta name="description" content="Mitigram's audio guide to the Nobel Lights walk, 11 December 2026.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nobel Lights">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a1420">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* A night walk, so the guide is dark on purpose: easy on the eyes outdoors at 19:00,
+   kind to batteries, and the installations stay the brightest thing in view.
+   Blue and green numbers match the main and extended routes on the printed map;
+   warm gold is kept for "now playing", the one light that matters on screen. */
+:root{color-scheme:dark;
+ --bg:#0a1420;--bg2:#060d16;--surf:#122031;--surf2:#1a2b3f;--line:#253a51;
+ --ink:#f2f5f8;--muted:#a3b3c4;--teal:#62c4cb;
+ --main:#4f8ef7;--ext:#2fb37a;--gold:#f6c96b;--gold-ink:#231803;
+ --r:20px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg2);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;display:flex;justify-content:center;overflow-x:clip;-webkit-text-size-adjust:100%}
+.app{width:100%;max-width:560px;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--bg);box-shadow:0 0 0 1px var(--line)}
+header{padding:calc(12px + env(safe-area-inset-top,0px)) 18px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.brand b{color:var(--ink)}
+.date{font-size:12px;font-weight:600;color:var(--teal);white-space:nowrap}
+main{overflow-y:auto;padding:18px 16px 32px;scroll-behavior:smooth}
+section[data-view]{display:none}
+section[data-view].on{display:block}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h2{font-size:20px;line-height:1.25;margin:26px 0 10px;font-weight:700}
+h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:22px 0 6px;font-weight:700}
+p{margin:0 0 10px}
+.lead{color:var(--muted)}
+.card{background:var(--surf);border-radius:var(--r);padding:16px;box-shadow:0 0 0 1px var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--surf2);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--gold-ink)}
+.btn.ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn svg{width:18px;height:18px;flex:none}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;background:var(--main);color:#fff;font-variant-numeric:tabular-nums}
+.num.ext{background:var(--ext)}
+.num.alt{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tag.main{color:var(--main)}.tag.ext{color:var(--ext)}
+.note{font-size:14px;color:var(--muted)}
+.map{display:block;width:100%;border-radius:14px;border:0;padding:0;background:var(--surf2);cursor:zoom-in;overflow:hidden}
+.map img{display:block;width:100%;height:auto}
+/* route */
+.hero p{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.facts div{background:var(--surf);border-radius:14px;padding:10px 12px;box-shadow:0 0 0 1px var(--line)}
+.facts b{display:block;font-size:18px}
+.facts span{display:block;font-size:12px;line-height:1.3;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 2px 0}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.route{list-style:none;margin:8px 0 0;padding:0}
+.route li{position:relative;padding-left:52px}
+.route li::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:2px;background:var(--line)}
+.route li:first-child::before{top:22px}.route li:last-child::before{bottom:auto;height:22px}
+.route .dot{position:absolute;left:0;top:10px}
+.leg{font-size:14px;color:var(--muted);padding:4px 0 10px}
+.stopbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin:0 0 8px;border-radius:16px;border:0;background:var(--surf);box-shadow:0 0 0 1px var(--line);color:inherit;font:inherit;cursor:pointer;min-height:64px}
+.stopbtn b{font-size:17px;line-height:1.25}
+.stopbtn span{font-size:14px;color:var(--muted);grid-column:1}
+.stopbtn .go{grid-row:1/span 2;grid-column:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surf2)}
+.stopbtn .go svg{width:16px;height:16px}
+.stopbtn.seen b::after{content:" ✓";color:var(--ext)}
+.stopbtn.playing{box-shadow:0 0 0 2px var(--gold)}
+.split{margin:6px 0 14px;padding:14px;border-radius:16px;background:var(--surf2)}
+.split b{display:block;margin-bottom:6px}
+.split p{font-size:15px}
+.finish{padding:12px 14px;border-radius:16px;background:var(--surf);box-shadow:0 0 0 1px var(--line)}
+/* stop */
+.back{display:block;margin-bottom:6px;background:none;border:0;color:var(--teal);font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0;cursor:pointer}
+.where{color:var(--muted);margin-bottom:14px}
+.player{background:linear-gradient(160deg,#1d2f45,#14233a);border-radius:24px;padding:18px;box-shadow:0 0 0 1px var(--line)}
+.player.on{box-shadow:0 0 0 2px var(--gold),0 0 40px -10px rgb(246 201 107/.45)}
+.cap{font-size:20px;line-height:1.4;font-weight:600;min-height:3.2em;margin-bottom:14px}
+.cap.idle{color:var(--muted);font-weight:500;font-size:17px}
+.bar{height:6px;border-radius:999px;background:var(--surf2);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.ctrls{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:22px}
+.round{width:48px;height:48px;border-radius:50%;border:0;background:var(--surf2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.round svg{width:22px;height:22px}
+.play{width:76px;height:76px;border-radius:50%;border:0;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;cursor:pointer}
+.play svg{width:32px;height:32px}
+.look{margin-top:18px;padding:14px 16px;border-radius:16px;background:rgb(246 201 107/.1);box-shadow:inset 0 0 0 1.5px rgb(246 201 107/.55)}
+.look h3{color:var(--gold);margin-top:0}
+.look p{font-size:18px;font-weight:600;margin:0}
+.script{margin-top:6px}
+.script span{border-radius:6px;cursor:pointer;transition:background .2s}
+.script span.now{background:rgb(246 201 107/.22)}
+.how{margin-top:10px}
+.tip{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--surf);box-shadow:0 0 0 1px var(--line);font-size:15px}
+.tip b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:2px}
+.ext-link,.info a{color:var(--teal)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.pn .btn{width:100%;justify-content:flex-start;text-align:left;line-height:1.2;padding:10px 14px;height:auto;min-height:56px}
+.pn .btn:last-child{justify-content:flex-end;text-align:right}
+.pn small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+/* keypad */
+.screen{font-size:56px;font-weight:700;text-align:center;letter-spacing:.06em;height:84px;display:grid;place-items:center;border-radius:20px;background:var(--surf);box-shadow:0 0 0 1px var(--line);font-variant-numeric:tabular-nums;margin:14px 0 6px}
+.screen.bad{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hint{text-align:center;min-height:24px;color:var(--muted);font-size:15px;margin-bottom:10px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad button{min-height:68px;border-radius:18px;border:0;background:var(--surf2);color:var(--ink);font:600 26px Inter,system-ui,sans-serif;cursor:pointer}
+.pad .ok{background:var(--gold);color:var(--gold-ink)}
+.pad .clr{font-size:17px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:16px}
+.chips button{min-height:44px;border-radius:12px;border:0;font:700 15px Inter,system-ui,sans-serif;color:#fff;background:var(--main);cursor:pointer}
+.chips button.ext{background:var(--ext)}
+/* info */
+.info li{margin-bottom:8px}
+.info ul{padding-left:20px;margin:0 0 6px}
+/* mini player */
+.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;background:var(--surf);border-top:1px solid var(--line);cursor:pointer}
+.mini[hidden]{display:none}
+.mini .t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .c{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .play{width:44px;height:44px}
+.mini .play svg{width:20px;height:20px}
+/* nav */
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);background:var(--surf);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{min-height:60px;border:0;background:none;display:grid;justify-items:center;align-content:center;gap:3px;font:500 12px Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer}
+nav svg{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--gold);font-weight:600}
+/* zoomed map */
+.zoom{position:fixed;inset:0;z-index:10;background:rgb(3 8 14/.96);overflow:auto;display:none;padding:calc(56px + env(safe-area-inset-top,0px)) 0 24px}
+.zoom.on{display:block}
+.zoom img{display:block;width:180%;max-width:none;height:auto}
+.zoom .x{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:11}
+@media(min-width:600px){.zoom img{width:min(1100px,100%);margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><b>Mitigram</b> / Nobel Lights</div><div class="date">Fri 11 Dec · 19:00</div></header>
+<main id="main">
+
+<section data-view="route" aria-labelledby="t-route">
+  <div class="hero">
+    <span class="tag">Audio guide</span>
+    <h1 id="t-route">Your Nobel Lights walk</h1>
+    <p>Stockholm by night, from Strandvägen to the City Hall projection. Tap a stop to hear about its artwork, or type the number you see on the map.</p>
+  </div>
+  <div class="row" style="margin:12px 0 4px"><button class="btn gold" type="button" id="introBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Play the welcome</button></div>
+  <div class="facts"><div><b>8</b><span>main tour stops</span></div><div><b>+6</b><span>if you keep walking</span></div><div><b>16–22</b><span>lights on</span></div></div>
+  <button class="map" type="button" data-zoom="img/map-overview.jpg" aria-label="Open the route map full screen"><img src="img/map-overview.jpg" alt="Route map: the main tour in blue from Strandvägen past stops 9 to 14 to City Hall, the extended tour in green through stops 3 to 8, and the way to the office" width="1100" height="860"></button>
+  <div class="legend"><span><i style="background:var(--main)"></i>Main tour</span><span><i style="background:var(--ext)"></i>Extended tour</span><span>Tap the map to zoom</span></div>
+  <h2>The route</h2>
+  <ol class="route" id="route"></ol>
+</section>
+
+<section data-view="stop" aria-labelledby="sTitle">
+  <button class="back" type="button" id="sBack">← The route</button>
+  <span class="tag" id="sTag"></span>
+  <h1 id="sTitle"></h1>
+  <p class="where" id="sWhere"></p>
+  <div class="player" id="player">
+    <p class="cap idle" id="cap">Tap play to listen. Captions appear here.</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="ctrls">
+      <button class="round" type="button" id="prevLine" aria-label="Back one sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+      <button class="play" type="button" id="playBtn" aria-label="Play"></button>
+      <button class="round" type="button" id="nextLine" aria-label="Forward one sentence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    </div>
+  </div>
+  <div id="sBody"></div>
+  <div class="pn" id="sPN"></div>
+</section>
+
+<section data-view="keypad" aria-labelledby="t-key">
+  <h1 id="t-key">Stop number</h1>
+  <p class="lead">Type the number from the map or the sign, then press play.</p>
+  <div class="screen" id="screen" aria-live="polite">–</div>
+  <p class="hint" id="hint"></p>
+  <div class="pad" id="pad">
+    <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+    <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+    <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+    <button type="button" class="clr" data-k="clr">Clear</button><button type="button">0</button><button type="button" class="ok" data-k="ok" aria-label="Play this stop">▶</button>
+  </div>
+  <h2>All stops</h2>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section data-view="info" aria-labelledby="t-info" class="info">
+  <h1 id="t-info">Guide notes</h1>
+  <p class="lead">Everything the group needs, in one place.</p>
+  <h3>Tonight at a glance</h3>
+  <ul>
+    <li>Nobel Week Lights runs 5–13 December. The artworks are lit every day from 16:00 to 22:00, and the festival is free.</li>
+    <li>We leave Strandvägen around 19:00, so there is plenty of time before the lights go off.</li>
+    <li>Main tour: 9, 10, 11, 12, 13, 14, then 1 and 2, finishing with the City Hall projection.</li>
+    <li>Finish: Mitigram, Birger Jarlsgatan 57A.</li>
+  </ul>
+  <h3>Warm drinks and footing</h3>
+  <ul>
+    <li>Kerstin &amp; Britt at Strömparterren (near Ocean Us, 11) and Tegelbackens kiosk at Tegelbacken (near City Hall) are open for warm drinks.</li>
+    <li>Gamla Stan has cobblestones. Take care on the stairs and in the dark.</li>
+  </ul>
+  <h3>For guides</h3>
+  <ul>
+    <li>Keep your group together.</li>
+    <li>From Strandvägen, take the waterfront route to Asklipion (9). Avoid the shorter way via Stallgatan: it is narrow and trafficked.</li>
+    <li>After Cast Away (13), the stairs behind Högvaktsflygeln may be closed. They were open on Sunday’s scouting walk, but Friday access is not guaranteed. The alternative route is on stop 14.</li>
+    <li>At City Hall, agree who will accompany guests taking the metro.</li>
+  </ul>
+  <h3>After City Hall: two ways to the office</h3>
+  <div class="split"><b>Feeling cold or ready to stop walking?</b><p>Head to T-Centralen and take the green metro line northbound to Rådmansgatan, two stops.</p><b style="margin-top:10px">Happy to keep walking?</b><p style="margin:0">Continue east past installations 3 to 8, then north via Kungsträdgårdsgatan to the office. It is almost on the way.</p></div>
+  <h3>Using the audio guide</h3>
+  <ul>
+    <li>Turn your volume up, or use headphones in busy spots. Captions show every sentence as it is read.</li>
+    <li>Tap any sentence in the text to jump there.</li>
+    <li>Narration uses your phone’s built-in voice, so it works without mobile data once the guide has loaded.</li>
+    <li>Add it to your home screen before you leave: in Safari tap Share, then Add to Home Screen.</li>
+  </ul>
+  <h3>Official festival links</h3>
+  <ul>
+    <li><a href="https://www.nobelprizemuseum.se/en/nobel-week-lights/festival-2026/" target="_blank" rel="noopener">All artworks on the Nobel Week Lights site ↗</a></li>
+    <li><a href="https://map.nobelweeklights.se/app/en/city/stockholm" target="_blank" rel="noopener">The festival’s own audio guide and digital map ↗</a></li>
+    <li><a href="https://www.nobelprize.org/uploads/sites/2/2026/11/NWL-karta-A4.pdf" target="_blank" rel="noopener">Printable festival map (PDF) ↗</a></li>
+  </ul>
+  <p class="note" style="margin-top:18px">Map images from the Mitigram guide edition. Satellite imagery ©2026 Airbus, CNES / Airbus, Maxar Technologies; map data ©2026 Google.</p>
+</section>
+</main>
+
+<div class="mini" id="mini" hidden role="button" tabindex="0" aria-label="Open the stop that is playing">
+  <span class="num" id="mNum"></span>
+  <span><span class="t" id="mTitle"></span><span class="c" id="mCap"></span></span>
+  <button class="play" type="button" id="mPlay" aria-label="Pause"></button>
+</div>
+<nav aria-label="Sections">
+  <button type="button" data-go="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>Route</button>
+  <button type="button" data-go="keypad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Stop number</button>
+  <button type="button" data-go="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Guide notes</button>
+</nav>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Map"><button class="btn x" type="button" id="zoomX">Close</button><img id="zoomImg" alt=""></div>
+
+<script>
+/* ============================================================
+   CONTENT — edit the text here. Everything comes from the
+   Mitigram Nobel Lights guide edition (11 December 2026).
+   To use recorded narration for a stop, add  audio:'audio/09.mp3'
+   ============================================================ */
+const STOPS = [
+ {n:0,kind:'intro',title:'Welcome to the Nobel Lights walk',
+  say:['Welcome to the Nobel Lights walk with Mitigram.',
+   'The artworks are lit every evening from four until ten, and the festival is free.',
+   'We leave Strandvägen around seven in the evening and explore the light installations and Stockholm by night, finishing the main tour with the spectacular City Hall projection.',
+   'The main tour visits stops nine to fourteen, then one and two.',
+   'After City Hall there are two ways to the office.',
+   'If you are cold or ready to stop walking, take the green metro line from T-Centralen two stops north to Rådmansgatan.',
+   'If you are happy to keep walking, continue past installations three to eight, which are almost on our way.',
+   'We finish at Mitigram, Birger Jarlsgatan 57A.',
+   'Tap a stop on the route, or type its number, to hear about each artwork. Enjoy the lights.']},
+
+ {n:9,web:'asklipion',tour:'main',title:'Asklipion',artist:'Emilien Guesnard',place:'Grand Hôtel',maps:'Grand Hôtel, Stockholm',
+  desc:'Around a hundred illuminated glass domes containing medicinal plants evoke ancient healing temples and apothecaries. The title refers to sanctuaries dedicated to the Greek god of healing, Asclepius.',
+  nobel:'Medicine 2015: Tu Youyou drew on historical Chinese medical texts to discover artemisinin from sweet wormwood. This malaria treatment has saved millions of lives.',
+  look:'Look for sweet wormwood among the domes.',
+  how:{from:'Strandvägen',map:'img/route-start.jpg',text:['Follow the yellow route along the waterfront towards Nybroplan, then around Nybroviken along Nybrokajen. Turn towards Nationalmuseum, passing around the Grand Hôtel block. At Södra Blasieholmshamnen, turn right and continue to Asklipion (9).','Avoid the shorter route via Stallgatan: it is narrow and trafficked. The waterfront route is more scenic and better suited to our groups.']}},
+
+ {n:10,web:'submergence',tour:'main',title:'Submergence',artist:'Squidsoup',place:'Skeppsbron',maps:'Skeppsbron, Stockholm',
+  desc:'Step inside a field of glowing points of light, reminiscent of luminous marine organisms. Squidsoup combines digital technology with physical space.',
+  nobel:'Chemistry 2008: Osamu Shimomura, Martin Chalfie and Roger Y. Tsien were awarded the prize for the discovery and development of green fluorescent protein (GFP). It enables researchers to observe biological processes, including tumour growth.',
+  look:'Walk slowly through the changing colours.',
+  how:{from:'Asklipion (9)',map:'img/route-9-13.jpg',text:['From Grand Hôtel (9), cross Strömbron to Submergence (10).']}},
+
+ {n:11,web:'ocean-us',tour:'main',title:'Ocean Us',artist:'Husbygårdsskolan, classes 5A and 5C',place:'Strömparterren',maps:'Strömparterren, Stockholm',
+  desc:'Pupils from classes 5A and 5C, supported by Dorian Collective, created a digital underwater world after exploring marine biodiversity and human impacts on the ocean.',
+  nobel:'Peace 2007: Al Gore and the IPCC were recognised for their work on knowledge about climate change. The artwork highlights both the beauty and vulnerability of the ocean.',
+  look:'Discover the sea creatures created by the children.',
+  tip:'Warm drinks: the Kerstin & Britt kiosk at Strömparterren is open during the festival.',
+  how:{from:'Submergence (10)',map:'img/route-9-13.jpg',text:['Follow Slottskajen to Norrbro and visit Ocean Us (11) on Strömparterren.']}},
+
+ {n:12,web:'displaced',tour:'main',title:'Displaced',artist:'Alexander Reichstein',place:'Norrbro',maps:'Norrbro, Stockholm',
+  desc:'Walking silhouettes represent people forced to leave their homes. The installation draws attention to individual lives behind reports of war and displacement.',
+  nobel:'Peace 1922: Fridtjof Nansen was recognised for humanitarian work after the First World War. The Nansen passport gave stateless refugees identity documents that helped them travel, work and seek protection.',
+  look:'Pause by the figures and listen to their stories.',
+  tip:'The figures come with a sound piece of first-hand accounts in six languages, including English and Swedish.',
+  how:{from:'Ocean Us (11)',map:'img/route-9-13.jpg',text:['Cross to Displaced (12).']}},
+
+ {n:13,web:'cast-away',tour:'main',title:'Cast Away',artist:'Anni Laukka',place:'Mynttorget',maps:'Mynttorget, Stockholm',
+  desc:'Discarded plastic and fishing gear become sculptures whose shadows reveal new images. The objects carry traces of human activity.',
+  nobel:'Peace 2007: Al Gore and the IPCC were recognised for building knowledge about human-caused climate change and laying foundations for action.',
+  look:'Compare the objects with the images formed by their shadows.',
+  how:{from:'Displaced (12)',map:'img/route-9-13.jpg',text:['Follow the waterfront beside Parliament and cross Stallbron to Cast Away (13).']}},
+
+ {n:14,web:'sol-machina',tour:'main',title:'SOL MACHINA',artist:'H3',place:'Nobel Prize Museum courtyard, Källargränd 4',
+  sayBy:'By H3, in the courtyard of the Nobel Prize Museum.',maps:'Källargränd 4, Stockholm',
+  desc:'The artist collective explores solar energy and our existence through light, technology and robotics.',
+  nobel:'Physics 1967: Hans Bethe was recognised for research into nuclear reactions and how stars produce energy. The artists explore how the energy of the sun ultimately becomes part of human life, feelings and consciousness.',
+  look:'Consider how the sun’s energy becomes part of our lives.',
+  routeNote:'If the stairs are closed: take Högvaktsterrassen via Storkyrkobrinken and Trångsund to Källargränd.',
+  tip:'Gamla Stan has cobblestones: watch your step in the dark.',
+  how:{from:'Cast Away (13), through the palace',map:'img/route-palace.jpg',text:['Preferred route: from Cast Away (13), cross Mynttorget and take the stairs behind Högvaktsflygeln, following the yellow line into Yttre borggården. Cross the courtyard, pass Storkyrkan and continue to SOL MACHINA (14).','If closed: take Högvaktsterrassen via Storkyrkobrinken and Trångsund to Källargränd. The stairs were open during Sunday’s scouting walk; Friday access is not guaranteed.']}},
+
+ {n:1,web:'together-forward',tour:'main',title:'Together Forward',artist:'Les Ateliers BK',place:'City Hall / Klara Mälarstrand',maps:'Klara Mälarstrand, Stockholm',
+  sayBy:'By Les Ateliers BK, on the City Hall façade, seen from Klara Mälarstrand.',
+  desc:'The City Hall façade becomes a story of progress in cancer research, celebrating 125 years of the Nobel Prize and 75 years of the Swedish Cancer Society.',
+  nobel:'The projection explores how generations of researchers build on each other’s discoveries, from understanding cancer cells and genes to treatments that harness the immune system.',
+  look:'Enjoy the projection across the water.',
+  tip:'Warm drinks: Tegelbackens kiosk at Tegelbacken is open during the festival.',
+  how:{from:'SOL MACHINA (14), across the water',map:'img/route-cityhall.jpg',text:['From 14, walk through Stortorget and the small streets of Gamla Stan towards Riddarholmsbron. Turn right on Riddarholmen towards Norra Riddarholmshamnen and take Gångbron on the western side of the railway bridge.','Enjoy the open water views, then continue west to 1 and 2.']}},
+
+ {n:2,web:'nobel-today-and-tomorrow',tour:'main',title:'Nobel Today and Tomorrow',artist:'Johan Lindell / Laserimage',place:'Stockholm city',
+  sayBy:'By Johan Lindell and Laserimage, in the sky above Stockholm.',
+  desc:'Laser beams create a temporary constellation above Stockholm to celebrate the Nobel Prize’s 125th anniversary.',
+  nobel:'City Hall, the Concert Hall, Grand Hôtel and the Nobel Prize Museum represent the banquet, ceremony, laureates’ accommodation and Nobel history. The earlier guide also describes a beam towards Slussen, the planned site of the Nobel Center.',
+  look:'Look up and follow the beams across the city.',
+  how:{from:'Together Forward (1)',text:['Stop 2 is right next to stop 1 on the map. Look up from City Hall.']}},
+
+ {n:3,web:'making-experiences-architecture-and-light',tour:'ext',title:'Making Experiences – Architecture and Light',artist:'KTH School of Architecture',place:'Klara Mälarstrand',maps:'Klara Mälarstrand, Stockholm',
+  desc:'Six architectural experiments interpret Nobel-related ideas through space, materials and sensory experiences.',
+  nobel:'The structures are Box of Senses, Fly Catcher, Wood on Wood, Blue Canopy, Shelter in the City and Aleph. Their inspirations span science and literature, including Gustaf Dalén and Tomas Tranströmer.',
+  look:'Explore how the six structures differ.',
+  how:{from:'City Hall',text:['From City Hall, continue east along the green extended route to Klara Mälarstrand.']}},
+
+ {n:4,web:'the-sea-is-history',tour:'ext',title:'The Sea Is History',artist:'Teddy Goitom',place:'Rödbodtorget',maps:'Rödbodtorget, Stockholm',
+  desc:'A 360-degree video and sound installation uses the sea to carry memories of migration, loss and survival. Images and voices meet without a fixed beginning or end.',
+  nobel:'Literature 1992: Derek Walcott’s poem of the same name inspires the work, which asks whose stories are told and whose experiences are left out of history books.',
+  look:'View the installation from different sides.',
+  how:{from:'Making Experiences (3)',text:['Follow the green route east to Rödbodtorget.']}},
+
+ {n:5,web:'built-in-layers',tour:'ext',title:'Built in Layers',artist:'Beckmans College of Design',place:'Konstakademien',maps:'Konstakademien, Stockholm',
+  desc:'Changing layers of light evoke the structure and properties of graphene. The work was created by product designers Siri Gerda Lövén and Kanja Victoria Johansson.',
+  nobel:'Physics 2010: Andre Geim and Konstantin Novoselov were recognised for experiments with graphene, a two-dimensional carbon material with properties that open up new technological possibilities.',
+  look:'Watch how the layers change and interact.',
+  how:{from:'The Sea Is History (4)',text:['Follow the green route to Konstakademien.']}},
+
+ {n:6,web:'matter-and-memory',tour:'ext',title:'Matter and Memory',artist:'The Royal College of Music',place:'Strömgatan',maps:'Strömgatan, Stockholm',
+  desc:'Illuminated benches invite visitors to listen to sound works by music students, connecting music with scientific and literary ideas.',
+  nobel:'Five inspirations: Annie Ernaux (2022), Svetlana Alexievich (2015), Peter Higgs and François Englert (2013), Arno Penzias and Robert Wilson (1978), and Henri Bergson (1927). Themes include memory, human experience, particle mass and cosmic background radiation.',
+  look:'Sit down and listen for a moment.',
+  how:{from:'Built in Layers (5)',text:['Follow the green route to Strömgatan.']}},
+
+ {n:7,web:'fantastic-planet-interactive',tour:'ext',title:'Fantastic Planet (interactive)',artist:'Amanda Parer',place:'Gustav Adolfs torg',maps:'Gustav Adolfs torg, Stockholm',
+  desc:'A large maze challenges our sense of direction. The title refers to René Laloux’s film, in which the roles of humans and other species are reversed.',
+  nobel:'Medicine 2014: John O’Keefe, May-Britt Moser and Edvard Moser discovered cells that help the brain navigate and recognise places.',
+  look:'Try the maze and test your internal positioning system.',
+  tip:'The festival suggests looking at the map of the maze first, then finding your way through it.',
+  how:{from:'Matter and Memory (6)',text:['Follow the green route to Gustav Adolfs torg.']}},
+
+ {n:8,web:'barriere',tour:'ext',title:'Barriere',artist:'Philip Ross',place:'Karl XII:s torg',maps:'Karl XII:s torg, Stockholm',
+  desc:'A curtain of vertical light beams separates visitors. One person can influence a beam, but opening the whole curtain requires people to work together.',
+  nobel:'Peace 1983: Lech Wałęsa was recognised for his nonviolent struggle for trade union and human rights. The work commemorates the peaceful Leipzig demonstration of 9 October 1989, when 70,000 people demanded democracy and freedom.',
+  look:'Try opening the light curtain together.',
+  how:{from:'Fantastic Planet (7)',text:['Follow the green route to Karl XII:s torg. From here, head north via Kungsträdgårdsgatan to the office.']}}
+];
+const WEB = 'https://www.nobelprizemuseum.se/en/nobel-week-lights/festival-2026/';
+const OFFICE = {name:'Mitigram',addr:'Birger Jarlsgatan 57A',maps:'Birger Jarlsgatan 57A, Stockholm'};
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const byN = n => STOPS.find(s => s.n === n);
+const ORDER = STOPS.map(s => s.n);                 // walking order: 0, 9..14, 1, 2, 3..8
+const ART = STOPS.filter(s => s.kind !== 'intro');
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const seen = new Set(store.get('nl-seen', []));
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad2 = n => String(n).padStart(2, '0');
+const mapsUrl = q => 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + encodeURIComponent(q);
+const ICON = {
+  play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+
+/* ---------- narration script ---------- */
+const PRIZE = {Medicine:'The Nobel Prize in Physiology or Medicine',Chemistry:'The Nobel Prize in Chemistry',Physics:'The Nobel Prize in Physics',Literature:'The Nobel Prize in Literature',Peace:'The Nobel Peace Prize'};
+// split on sentence ends, but not after an initial such as "Roger Y. Tsien"
+const sentences = t => t.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+(?=[A-Z0-9“"])/).filter(Boolean);
+function script(s){
+  if (s.say) return s.say;
+  const nobel = s.nobel.replace(/^(Medicine|Chemistry|Physics|Literature|Peace) (\d{4}): /, (m,k,y) => `${PRIZE[k]}, ${y}. `);
+  return [
+    `Stop ${s.n}. ${s.title.replace(/ \(.*\)$/, "")}.`,
+    s.sayBy || `By ${s.artist}, at ${s.place}.`,
+    ...sentences(s.desc),
+    'The Nobel connection.',
+    ...sentences(nobel),
+    'Before you move on, ' + s.look[0].toLowerCase() + s.look.slice(1)
+  ];
+}
+
+/* ---------- player: speech by sentence, so pause, skip and captions are reliable ---------- */
+const P = {stop:null, lines:[], i:0, playing:false, utt:null, audio:null, lock:null};
+const synth = window.speechSynthesis;
+let VOICE = null;
+function pickVoice(){
+  if (!synth) return;
+  const vs = synth.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
+  const score = v => (/premium|enhanced|neural|natural/i.test(v.name)?6:0) + (/daniel|serena|kate|samantha|google uk|martha|arthur/i.test(v.name)?3:0) + (/en[-_]GB/i.test(v.lang)?2:0) + (v.localService?1:0);
+  VOICE = vs.sort((a,b) => score(b)-score(a))[0] || null;
+}
+if (synth){ pickVoice(); synth.addEventListener && synth.addEventListener('voiceschanged', pickVoice); }
+
+async function wake(on){
+  try{
+    if (on && 'wakeLock' in navigator && !P.lock) { P.lock = await navigator.wakeLock.request('screen'); P.lock.addEventListener('release', () => P.lock = null); }
+    if (!on && P.lock) { await P.lock.release(); P.lock = null; }
+  }catch(e){}
+}
+function load(s){
+  stop();
+  P.stop = s; P.lines = script(s); P.i = 0;
+  if (s.audio) { P.audio = new Audio(s.audio); P.audio.addEventListener('ended', finished); P.audio.addEventListener('timeupdate', paint); }
+  paint();
+}
+function speakFrom(i){
+  if (!synth) return;
+  synth.cancel();
+  if (i >= P.lines.length) { finished(); return; }
+  P.i = Math.max(0, i);
+  const u = new SpeechSynthesisUtterance(P.lines[P.i]);
+  if (VOICE) { u.voice = VOICE; u.lang = VOICE.lang; } else u.lang = 'en-GB';
+  u.rate = 0.96;
+  u.onend = () => { if (P.utt === u && P.playing) speakFrom(P.i + 1); };
+  u.onerror = e => { if (P.utt === u && P.playing && e.error !== 'interrupted' && e.error !== 'canceled') speakFrom(P.i + 1); };
+  P.utt = u; synth.speak(u); paint();
+}
+function play(s){
+  if (s && s !== P.stop) load(s);
+  if (!P.stop) return;
+  P.playing = true; wake(true);
+  if (P.audio) P.audio.play().catch(() => {}); else speakFrom(P.i >= P.lines.length ? 0 : P.i);
+  paint();
+}
+function pause(){
+  P.playing = false; wake(false);
+  if (P.audio) P.audio.pause(); else if (synth) { P.utt = null; synth.cancel(); }
+  paint();
+}
+function stop(){ pause(); if (P.audio) { P.audio.src = ''; P.audio = null; } }
+function toggle(){ P.playing ? pause() : play(); }
+function jump(d){
+  if (!P.stop) return;
+  if (P.audio) { P.audio.currentTime = Math.max(0, P.audio.currentTime + d*10); return; }
+  const i = Math.min(P.lines.length - 1, Math.max(0, P.i + d));
+  if (P.playing) speakFrom(i); else { P.i = i; paint(); }
+}
+function finished(){
+  P.playing = false; P.utt = null; wake(false);
+  if (P.stop && P.stop.n) { seen.add(P.stop.n); store.set('nl-seen', [...seen]); }
+  P.i = P.lines.length; paint(); drawRoute();
+}
+function paint(){
+  const s = P.stop, onStop = view === 'stop' && s && cur === s.n;
+  const atEnd = P.i >= P.lines.length;
+  const line = !s ? '' : P.audio ? '' : atEnd ? 'Finished. Tap play to hear it again.' : P.lines[P.i];
+  // stop page player
+  if (cur != null) {
+    const mine = s && cur === s.n;
+    $('#playBtn').innerHTML = mine && P.playing ? ICON.pause : ICON.play;
+    $('#playBtn').setAttribute('aria-label', mine && P.playing ? 'Pause' : 'Play');
+    $('#player').classList.toggle('on', !!(mine && P.playing));
+    const cap = $('#cap');
+    if (mine && (P.playing || P.i > 0)) { cap.textContent = P.audio ? 'Playing the recorded narration.' : line; cap.classList.remove('idle'); }
+    else { cap.textContent = 'Tap play to listen. Captions appear here.'; cap.classList.add('idle'); }
+    const pct = !mine ? 0 : P.audio ? (P.audio.duration ? P.audio.currentTime / P.audio.duration * 100 : 0) : Math.min(100, P.i / P.lines.length * 100);
+    $('#bar').style.width = pct + '%';
+    document.querySelectorAll('#script span').forEach((el, k) => el.classList.toggle('now', !!(mine && P.playing && k === P.i)));
+  }
+  // mini player: shown while something is loaded and you're not looking at it
+  const showMini = s && (P.playing || (P.i > 0 && !atEnd)) && !onStop;
+  $('#mini').hidden = !showMini;
+  if (showMini) {
+    $('#mNum').textContent = s.n || '★'; $('#mNum').className = 'num' + (s.tour === 'ext' ? ' ext' : s.n ? '' : ' alt');
+    $('#mTitle').textContent = s.title; $('#mCap').textContent = line;
+    $('#mPlay').innerHTML = P.playing ? ICON.pause : ICON.play; $('#mPlay').setAttribute('aria-label', P.playing ? 'Pause' : 'Play');
+  }
+  document.querySelectorAll('.stopbtn').forEach(b => b.classList.toggle('playing', !!(s && P.playing && +b.dataset.n === s.n)));
+}
+
+/* ---------- route list ---------- */
+function stopButton(s){
+  return `<li><span class="num dot${s.tour === 'ext' ? ' ext' : ''}">${s.n}</span>
+    ${s.how ? `<div class="leg">${esc(s.how.text[0])}${s.routeNote ? `<br><b style="color:var(--gold)">${esc(s.routeNote)}</b>` : ''}</div>` : ''}
+    <button class="stopbtn${seen.has(s.n) ? ' seen' : ''}" type="button" data-n="${s.n}"><b>${esc(s.title)}</b><span>${esc(s.artist)} · ${esc(s.place)}</span><i class="go" aria-hidden="true">${ICON.chev}</i></button></li>`;
+}
+function drawRoute(){
+  const main = ART.filter(s => s.tour === 'main'), ext = ART.filter(s => s.tour === 'ext');
+  $('#route').innerHTML =
+    `<li><span class="num dot alt">▸</span><div class="finish"><b>Start · Strandvägen, around 19:00</b><p class="note" style="margin:4px 0 0">Follow the waterfront towards Nybroplan. Avoid Stallgatan: it is narrow and trafficked.</p></div><div style="height:10px"></div></li>` +
+    main.map(stopButton).join('') +
+    `<li><span class="num dot alt">?</span><div class="split"><b>After City Hall: two ways to the office</b><p><b style="display:inline">Cold or ready to stop?</b> Head to T-Centralen and take the green metro line northbound to Rådmansgatan, two stops.</p><p style="margin:0"><b style="display:inline">Happy to keep walking?</b> Continue with installations 3 to 8 below. They are almost on our way.</p></div></li>` +
+    `<li><div class="tag ext" style="padding:2px 0 10px">Extended tour</div></li>` +
+    ext.map(stopButton).join('') +
+    `<li><span class="num dot alt">◼</span><div class="finish"><b>Finish · ${esc(OFFICE.name)}, ${esc(OFFICE.addr)}</b><p class="note" style="margin:4px 0 8px">North via Kungsträdgårdsgatan, or two metro stops from T-Centralen to Rådmansgatan.</p><a class="btn ghost" href="${mapsUrl(OFFICE.maps)}" target="_blank" rel="noopener">${ICON.pin}Directions to the office</a></div></li>`;
+}
+$('#route').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) go('stop/' + b.dataset.n); });
+
+/* ---------- stop page ---------- */
+let cur = null;
+function drawStop(n){
+  const s = byN(n); if (!s) return go('route');
+  cur = n;
+  if (P.stop !== s && !P.playing) load(s);
+  $('#sTag').className = 'tag ' + (s.tour || '');
+  $('#sTag').textContent = s.kind === 'intro' ? 'Welcome' : `${pad2(s.n)} · ${s.tour === 'ext' ? 'Extended tour' : 'Main tour'}`;
+  $('#sTitle').textContent = s.title;
+  $('#sWhere').textContent = s.kind === 'intro' ? 'Start here before the walk.' : `${s.artist} · ${s.place}`;
+  const lines = script(s);
+  let html = '';
+  if (s.kind === 'intro') {
+    html = `<h3>Transcript</h3><p class="script" id="script">${lines.map((l,k) => `<span data-k="${k}">${esc(l)}</span>`).join(' ')}</p>`;
+  } else {
+    // the transcript is the written text; each sentence is tappable and lights up as it is read
+    const idx = (() => { let k = 2; return arr => arr.map(t => `<span data-k="${k++}">${esc(t)}</span>`).join(' '); })();
+    const d = idx(sentences(s.desc)); const skipHeader = sentences(s.desc).length + 2 + 1;
+    let k2 = skipHeader;
+    const nb = sentences(s.nobel.replace(/^(Medicine|Chemistry|Physics|Literature|Peace) (\d{4}): /, (m,k,y) => `${PRIZE[k]}, ${y}. `)).map(t => `<span data-k="${k2++}">${esc(t)}</span>`).join(' ');
+    html = `<div id="script" class="script"><h3>About the artwork</h3><p>${d}</p><h3>Nobel connection</h3><p>${nb}</p></div>
+      <div class="look"><h3>Look out for</h3><p>${esc(s.look)}</p></div>` +
+      (s.tip ? `<p class="tip"><b>Good to know</b> ${esc(s.tip)}</p>` : '') +
+      (s.web ? `<p class="note" style="margin-top:12px"><a class="ext-link" href="${WEB}${s.web}/" target="_blank" rel="noopener">Read more on the Nobel Week Lights site ↗</a></p>` : '');
+    if (s.how) {
+      html += `<h2>How to get here</h2><p class="note" style="margin-top:-6px">From ${esc(s.how.from)}</p><div class="how">${s.how.text.map(t => `<p>${esc(t)}</p>`).join('')}</div>` +
+        (s.how.map ? `<button class="map" type="button" data-zoom="${s.how.map}" aria-label="Open the route map full screen"><img src="${s.how.map}" alt="Walking route to ${esc(s.title)}, marked in yellow" loading="lazy"></button>` : '') +
+        (s.maps ? `<div class="row" style="margin-top:10px"><a class="btn ghost" href="${mapsUrl(s.maps)}" target="_blank" rel="noopener">${ICON.pin}Open in Google Maps</a></div>` : '');
+    }
+  }
+  $('#sBody').innerHTML = html;
+  const i = ORDER.indexOf(n), prev = byN(ORDER[i-1]), next = byN(ORDER[i+1]);
+  const lab = x => x.n ? `${x.n} · ${esc(x.title)}` : esc(x.title);
+  $('#sPN').innerHTML = (prev ? `<button class="btn" type="button" data-to="${prev.n}"><span><small>Previous</small>${lab(prev)}</span></button>` : '<span></span>') +
+    (next ? `<button class="btn" type="button" data-to="${next.n}"><span><small>Next</small>${lab(next)}</span></button>` :
+      `<a class="btn" href="${mapsUrl(OFFICE.maps)}" target="_blank" rel="noopener"><span><small>Finish</small>To the office</span></a>`);
+  paint();
+}
+$('#sBody').addEventListener('click', e => {
+  const sp = e.target.closest('#script span[data-k]');
+  if (sp) { const s = byN(cur); if (P.stop !== s) load(s); P.i = +sp.dataset.k; play(); return; }
+});
+$('#sPN').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) go('stop/' + b.dataset.to); });
+$('#playBtn').addEventListener('click', () => { const s = byN(cur); if (P.stop !== s) { load(s); play(); } else toggle(); });
+$('#prevLine').addEventListener('click', () => { if (P.stop !== byN(cur)) load(byN(cur)); jump(-1); });
+$('#nextLine').addEventListener('click', () => { if (P.stop !== byN(cur)) load(byN(cur)); jump(1); });
+$('#sBack').addEventListener('click', () => go('route'));
+$('#introBtn').addEventListener('click', () => { go('stop/0'); play(byN(0)); });
+
+/* ---------- mini player ---------- */
+$('#mini').addEventListener('click', e => { if (e.target.closest('#mPlay')) { toggle(); return; } if (P.stop) go('stop/' + P.stop.n); });
+$('#mini').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'mini') { e.preventDefault(); if (P.stop) go('stop/' + P.stop.n); } });
+
+/* ---------- keypad ---------- */
+let typed = '';
+const showTyped = () => { $('#screen').textContent = typed || '–'; const s = typed && byN(+typed); $('#hint').textContent = s ? (s.n ? s.title : 'Welcome') : typed ? '' : 'Stops are numbered 1 to 14. 0 plays the welcome.'; };
+$('#pad').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k;
+  if (k === 'clr') typed = '';
+  else if (k === 'ok') {
+    const s = typed !== '' && byN(+typed);
+    if (!s) { $('#screen').classList.remove('bad'); void $('#screen').offsetWidth; $('#screen').classList.add('bad'); $('#hint').textContent = typed ? `There’s no stop ${typed}. Stops run from 1 to 14.` : 'Type a number first.'; return; }
+    typed = ''; showTyped(); go('stop/' + s.n); play(s); return;
+  } else typed = (typed + b.textContent).replace(/^0(?=\d)/, '').slice(-2);
+  showTyped();
+});
+$('#chips').innerHTML = [...ART].sort((a,b) => a.n - b.n).map(s => `<button type="button" class="${s.tour === 'ext' ? 'ext' : ''}" data-n="${s.n}" aria-label="Stop ${s.n}, ${esc(s.title)}">${s.n}</button>`).join('');
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) go('stop/' + b.dataset.n); });
+
+/* ---------- zoomable maps ---------- */
+document.addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]'); if (!z) return;
+  $('#zoomImg').src = z.dataset.zoom; $('#zoomImg').alt = z.querySelector('img').alt; $('#zoom').classList.add('on'); $('#zoomX').focus();
+});
+const closeZoom = () => $('#zoom').classList.remove('on');
+$('#zoomX').addEventListener('click', closeZoom);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeZoom(); });
+
+/* ---------- views ---------- */
+let view = 'route';
+function show(){
+  const h = location.hash.replace(/^#\/?/, '');
+  const m = h.match(/^stop\/(\d+)$/);
+  view = m ? 'stop' : ['route','keypad','info'].includes(h) ? h : 'route';
+  document.querySelectorAll('section[data-view]').forEach(s => s.classList.toggle('on', s.dataset.view === view));
+  const tab = view === 'stop' ? 'route' : view;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.go === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (m) drawStop(+m[1]); else cur = null;
+  if (view === 'keypad') showTyped();
+  closeZoom(); $('#main').scrollTop = 0; paint();
+}
+function go(v){ if (location.hash !== '#/' + v) history.pushState(null, '', '#/' + v); show(); }
+window.addEventListener('popstate', show);
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && P.playing && !P.audio && synth && !synth.speaking) speakFrom(P.i); });
+
+drawRoute(); show();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
