@@ -28,7 +28,7 @@ export function Footer() {
                 <Linkedin className="w-4 h-4" />
               </a>
               <a
-                href="https://instagram.com/foodstuckers.sthlm"
+                href="https://www.instagram.com/soninsthlm/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full border border-border flex items-center justify-center hover:border-primary/40 hover:bg-primary/5 transition-all"
