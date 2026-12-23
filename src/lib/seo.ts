@@ -7,6 +7,7 @@ import { caseStudies, type CaseStudy } from "../data/caseStudies";
 export const SITE_URL = "https://jensonng.github.io";
 export const SITE_NAME = "Son Nguyen";
 export const DEFAULT_IMAGE = `${SITE_URL}/images/og-thumbnail.png`;
+const PHOTOGRAPHY_IMAGE = `${SITE_URL}/images/photography-thumbnail.jpg`;
 export const LINKEDIN_URL = "https://www.linkedin.com/in/soninsthlm/";
 
 const SUMMARY =
@@ -25,6 +26,8 @@ export interface PageMeta {
 
 interface StaticPage {
   path: string;
+  /** Link preview picture, when it differs from the site-wide one */
+  image?: string;
   title: string;
   description: string;
   /** One line for llms.txt */
@@ -63,6 +66,7 @@ export const STATIC_PAGES: StaticPage[] = [
           description:
             "Photo series by Son Nguyen, shot on an iPhone: real places, food and people, in the light that was there.",
           summary: "photo series shot on an iPhone",
+          image: PHOTOGRAPHY_IMAGE,
         },
       ]
     : []),
@@ -234,7 +238,7 @@ export function getPageMeta(pathname: string): PageMeta | null {
       path,
       title: page.title,
       description: page.description,
-      image: DEFAULT_IMAGE,
+      image: page.image ?? DEFAULT_IMAGE,
       type: page.type ?? "website",
       jsonLd,
     };
@@ -247,7 +251,7 @@ export function getPageMeta(pathname: string): PageMeta | null {
       path,
       title: `${series.title} | Photography by Son Nguyen`,
       description: clip(`${series.statement} ${series.photos.length} photos by Son Nguyen, shot on an iPhone.`),
-      image: DEFAULT_IMAGE,
+      image: PHOTOGRAPHY_IMAGE,
       type: "article",
       jsonLd: base,
     };
