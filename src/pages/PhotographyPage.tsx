@@ -1,14 +1,18 @@
-import { ArrowRight, Camera } from "lucide-react";
+import { useEffect } from "react";
+import { Camera } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
-import { ContactCTA } from "../components/ContactCTA";
+import { Logo } from "../components/Logo";
 import { RichText } from "../components/RichText";
 import { hasPhotography, isDraftSeries, photoSeries, type Photo, type PhotoSeries, type PhotoShape } from "../data/photography";
 
+// iPhone proportions, so photos are shown whole instead of cropped.
 const SHAPE_CLASS: Record<PhotoShape, string> = {
-  portrait: "aspect-[4/5]",
+  portrait: "aspect-[3/4]",
   square: "aspect-square",
-  landscape: "aspect-[3/2]",
+  landscape: "aspect-[4/3]",
 };
+
+const linkClass = "inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-primary";
 
 function Frame({ photo, eager }: { photo: Photo; eager: boolean }) {
   // Empty frames are a working aid: they never reach the live site.
@@ -22,11 +26,11 @@ function Frame({ photo, eager }: { photo: Photo; eager: boolean }) {
             src={photo.src}
             alt={photo.alt}
             loading={eager ? "eager" : "lazy"}
-            className={`w-full rounded-xl bg-surface-2 object-cover ${SHAPE_CLASS[photo.shape]}`}
+            className={`w-full bg-card object-cover ${SHAPE_CLASS[photo.shape]}`}
           />
         ) : (
           <div
-            className={`flex w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-muted-foreground/50 bg-surface-2 p-4 text-center ${SHAPE_CLASS[photo.shape]}`}
+            className={`flex w-full flex-col items-center justify-center gap-3 border border-dashed border-border p-4 text-center ${SHAPE_CLASS[photo.shape]}`}
           >
             <Camera aria-hidden="true" className="size-5 text-muted-foreground" />
             <p className="m-0 max-w-[28ch] text-xs leading-relaxed text-muted-foreground sm:text-sm">{photo.alt}</p>
@@ -41,75 +45,77 @@ function Frame({ photo, eager }: { photo: Photo; eager: boolean }) {
 function Series({ series, first }: { series: PhotoSeries; first: boolean }) {
   const titleId = `${series.slug}-title`;
   return (
-    <section id={series.slug} aria-labelledby={titleId} className="scroll-mt-20 border-t border-border py-16 md:py-24">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
-        {/* The words stay beside the photos on desktop, never on top of them. */}
-        <div className="space-y-4 self-start lg:sticky lg:top-28">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">
-            <RichText text={series.meta} />
-            {isDraftSeries(series) && <span className="ml-2 text-destructive">Draft</span>}
-          </p>
-          <h2 id={titleId} className="text-3xl font-medium leading-[1.1] md:text-[44px]">
-            {series.title}
-          </h2>
-          <p className="max-w-prose text-base leading-relaxed text-muted-foreground md:text-lg">
-            <RichText text={series.statement} />
-          </p>
-          {series.credits && <p className="max-w-prose text-sm leading-6 text-muted-foreground">{series.credits}</p>}
-          {series.link && (
-            <Link
-              to={series.link.to}
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand-ink underline-offset-4 hover:underline"
-            >
-              {series.link.label} <ArrowRight className="size-4" />
-            </Link>
-          )}
-        </div>
-        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:gap-4">
-          {series.photos.map((photo, i) => (
-            <Frame key={i} photo={photo} eager={first && i === 0} />
-          ))}
-        </ul>
+    <section id={series.slug} aria-labelledby={titleId} className="pb-20 md:pb-32">
+      <div className="space-y-3 pb-8 md:pb-10">
+        <h2 id={titleId} className="text-2xl font-medium leading-tight md:text-4xl">
+          {series.title}
+        </h2>
+        <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
+          <RichText text={series.statement} />
+        </p>
+        <p className="text-sm text-primary">
+          <RichText text={series.meta} />
+          {isDraftSeries(series) && <span className="ml-2 text-destructive">Draft</span>}
+        </p>
+        {series.credits && <p className="max-w-prose text-sm leading-6 text-muted-foreground">{series.credits}</p>}
+        {series.link && (
+          <Link to={series.link.to} className={linkClass}>
+            {series.link.label}
+          </Link>
+        )}
       </div>
+      <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0 md:gap-3">
+        {series.photos.map((photo, i) => (
+          <Frame key={i} photo={photo} eager={first && i < 2} />
+        ))}
+      </ul>
     </section>
   );
 }
 
+/**
+ * Stands apart from the rest of the site: always black, whatever theme the
+ * visitor uses, with its own small header and footer. Gold is the only colour.
+ */
 export function PhotographyPage() {
+  // Black behind the page too, for when the browser scrolls past its edges.
+  useEffect(() => {
+    if (!hasPhotography) return;
+    document.body.style.backgroundColor = "#000";
+    return () => {
+      document.body.style.backgroundColor = "";
+    };
+  }, []);
+
   if (!hasPhotography) return <Navigate to="/projects" replace />;
 
   return (
-    <main className="pt-24">
-      <div className="container mx-auto max-w-7xl px-4 md:px-6">
-        <header className="space-y-5 pb-12 pt-10 md:pb-16 md:pt-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">Photography</p>
-          <h1 className="max-w-4xl text-4xl font-medium leading-[1.1] sm:text-5xl md:text-7xl">
-            Shot on the phone in my pocket
-          </h1>
-          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            No studio, no crew. Real places, food and people, in the light that was there.
-          </p>
-          {photoSeries.length > 1 && (
-            <nav aria-label="Photo series" className="flex flex-wrap gap-2 pt-3">
-              {photoSeries.map((s) => (
-                <a
-                  key={s.slug}
-                  href={`#${s.slug}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                >
-                  {s.title}
-                </a>
-              ))}
-            </nav>
-          )}
+    <div className="dark min-h-screen bg-black text-foreground">
+      <div aria-hidden="true" className="h-1.5 bg-primary" />
+      <div className="mx-auto max-w-5xl px-4 md:px-6">
+        <header className="flex items-center justify-between py-5">
+          <Link to="/" aria-label="Go to home">
+            <Logo size="md" />
+          </Link>
+          <Link to="/contact" className={linkClass}>
+            Contact
+          </Link>
         </header>
 
-        {photoSeries.map((s, i) => (
-          <Series key={s.slug} series={s} first={i === 0} />
-        ))}
-      </div>
+        <main>
+          <h1 className="pb-14 pt-10 text-4xl font-medium leading-[1.1] md:pb-20 md:pt-16 md:text-6xl">Photography</h1>
+          {photoSeries.map((s, i) => (
+            <Series key={s.slug} series={s} first={i === 0} />
+          ))}
+        </main>
 
-      <ContactCTA title="Need photos like these?" lead="Tell me about the place, the people and what the photos are for." />
-    </main>
+        <footer className="flex flex-wrap items-center justify-between gap-x-6 border-t border-border py-5">
+          <p className="text-sm text-muted-foreground">Son Nguyen. Shot on iPhone.</p>
+          <Link to="/" className={linkClass}>
+            Back to the main site
+          </Link>
+        </footer>
+      </div>
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import BrandBookPage from "./pages/BrandBookPage";
 import { BlogPage } from "./pages/BlogPage";
 import { BlogPostPage } from "./pages/BlogPostPage";
 import { CaseStudyPage } from "./pages/CaseStudyPage";
+import { hasPhotography } from "./data/photography";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -27,13 +28,13 @@ function ScrollToTop() {
 
 export function AppContent() {
   const { pathname } = useLocation();
-  // Photos need a neutral background, so the gold glow stays off their page.
-  const showGlow = !pathname.startsWith("/photography");
+  // The photography page has its own black look: no glow, site header or footer.
+  const isPhotography = hasPhotography && pathname.replace(/\/$/, "") === "/photography";
 
   return (
     <div className="min-h-screen relative overflow-x-clip">
       {/* Ambient glow orbs - Solar Amber radial glows */}
-      {showGlow && (
+      {!isPhotography && (
         <div className="fixed inset-0 pointer-events-none z-0">
           <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/8 blur-[120px] motion-safe:animate-pulse" style={{ animationDuration: '8s' }} />
           <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-primary/5 blur-[100px] motion-safe:animate-pulse" style={{ animationDuration: '12s' }} />
@@ -43,7 +44,7 @@ export function AppContent() {
 
       <div className="relative z-10">
         <Head />
-        <Header />
+        {!isPhotography && <Header />}
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -59,7 +60,7 @@ export function AppContent() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<BlogPostPage />} />
         </Routes>
-        <Footer />
+        {!isPhotography && <Footer />}
       </div>
     </div>
   );

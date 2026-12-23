@@ -31,7 +31,7 @@ export interface Photo {
   src?: string;
   /** Placeholder: what to shoot. Published: what the photo shows, for screen readers */
   alt: string;
-  /** portrait 4:5 and square take half the width, landscape 3:2 takes all of it */
+  /** portrait 3:4 and square take half the width, landscape 4:3 takes all of it */
   shape: PhotoShape;
   caption?: string;
 }
