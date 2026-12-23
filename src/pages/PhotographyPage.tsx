@@ -46,8 +46,8 @@ function Shell({ children }: { children: ReactNode }) {
           >
             Son Nguyen
           </Link>
-          <Link to="/about" className={`${linkClass} justify-self-end`}>
-            About me
+          <Link to="/contact" className={`${linkClass} justify-self-end`}>
+            Contact
           </Link>
         </div>
       </header>
