@@ -1,6 +1,7 @@
 import { MapPin, Linkedin, Mail, Instagram } from "lucide-react";
 import { Logo } from "./Logo";
 import { Link } from "react-router-dom";
+import { hasPhotography } from "../data/photography";
 
 export function Footer() {
   return (
@@ -55,6 +56,11 @@ export function Footer() {
               <Link to="/projects" className="text-sm text-muted-foreground hover:text-brand-ink transition-colors">
                 Projects
               </Link>
+              {hasPhotography && (
+                <Link to="/photography" className="text-sm text-muted-foreground hover:text-brand-ink transition-colors">
+                  Photography
+                </Link>
+              )}
               <Link to="/services" className="text-sm text-muted-foreground hover:text-brand-ink transition-colors">
                 Services
               </Link>
