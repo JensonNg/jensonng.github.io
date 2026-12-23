@@ -298,3 +298,87 @@
 html {
   font-size: var(--font-size);
 }
+
+/**
+ * Photography pages: stacked photos on phones, a sideways row from 768px.
+ * SidewaysTrack.tsx moves the row; its media query must match the one below.
+ */
+@layer components {
+  .photo-type {
+    font-family: "Cormorant SC", Georgia, serif;
+  }
+
+  /* Soft shade so the name and titles stay readable over bright photos. */
+  .photo-bar {
+    background: linear-gradient(rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.45) 60%, transparent);
+  }
+
+  .photo-caption {
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+  }
+
+  .photo-track {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 0;
+    padding: 72px 9px 9px;
+    list-style: none;
+  }
+
+  .photo-cover {
+    aspect-ratio: 4 / 5;
+  }
+
+  .photo-text {
+    padding: 2.5rem 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .photo-track {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .photo-text {
+      align-self: center;
+      padding: 2rem;
+    }
+  }
+
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .photo-track-window {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: clip;
+    }
+
+    .photo-track {
+      display: flex;
+      flex-direction: row;
+      width: max-content;
+      height: 100%;
+      padding: 9px;
+      will-change: transform;
+    }
+
+    .photo-track > li {
+      flex: none;
+    }
+
+    .photo-cover {
+      width: 50vw;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    .photo-frame {
+      height: 100%;
+    }
+
+    .photo-text {
+      width: 26rem;
+    }
+  }
+}

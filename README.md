@@ -47,7 +47,7 @@ The original design is available in [Figma](https://www.figma.com/design/j4F5z5S
 - Page titles, descriptions and structured data live in `src/lib/seo.ts`.
 - **Adding a new page:** add it to `STATIC_PAGES` in `src/lib/seo.ts`, or it will not be pre-rendered, listed in the sitemap or described in `llms.txt`. Blog posts and published case studies are picked up automatically.
 - **Adding a case study:** copy an entry in `src/data/caseStudies.ts`. New ones start in the `drafts` list: they show in `npm run dev` (with red "To fill in" marks for any `[[notes]]`) but are left out of the live site completely. When the text is final, move the entry to the `published` list.
-- **Adding photos:** photo series live in `src/data/photography.ts` and work the same way. Drafts show empty frames with a shot list at `/photography` in `npm run dev`. The page and its menu links go live when the first series moves to the `published` list.
+- **Adding photos:** photo series live in `src/data/photography.ts` and work the same way. Each series is a cover at `/photography` that opens its own page. Drafts show empty frames with a shot list in `npm run dev`. The page and its menu links go live when the first series moves to the `published` list.
 - `public/robots.txt` welcomes search and AI answer tools and blocks AI training crawlers.
 
 ## Project structure

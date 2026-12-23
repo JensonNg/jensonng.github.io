@@ -6,7 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { AboutPage } from "./pages/AboutPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ContactPage } from "./pages/ContactPage";
-import { PhotographyPage } from "./pages/PhotographyPage";
+import { PhotoSeriesPage, PhotographyPage } from "./pages/PhotographyPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import BrandBookPage from "./pages/BrandBookPage";
@@ -28,8 +28,8 @@ function ScrollToTop() {
 
 export function AppContent() {
   const { pathname } = useLocation();
-  // The photography page has its own black look: no glow, site header or footer.
-  const isPhotography = hasPhotography && pathname.replace(/\/$/, "") === "/photography";
+  // The photography pages have their own black look: no glow, site header or footer.
+  const isPhotography = hasPhotography && /^\/photography(\/|$)/.test(pathname);
 
   return (
     <div className="min-h-screen relative overflow-x-clip">
@@ -52,6 +52,7 @@ export function AppContent() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/work/:slug" element={<CaseStudyPage />} />
           <Route path="/photography" element={<PhotographyPage />} />
+          <Route path="/photography/:slug" element={<PhotoSeriesPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/cv" element={<Navigate to="/about#cv" replace />} />
           <Route path="/services" element={<ServicesPage />} />

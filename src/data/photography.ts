@@ -1,5 +1,6 @@
 /**
- * Photo series, shown at /photography.
+ * Photo series: covers at /photography, each opening /photography/<slug>.
+ * The first photo is the cover, so lead with a strong upright one.
  *
  * Drafts live in the `drafts` list and only show in `npm run dev`. While no
  * series is published, the live site has no Photography page at all: no menu
@@ -23,6 +24,22 @@ import dressStairs from "../images/photography/days-worth-dressing-up-for/05-sta
 import dressDoorway from "../images/photography/days-worth-dressing-up-for/06-doorway.webp";
 import dressBench from "../images/photography/days-worth-dressing-up-for/07-bench.webp";
 import dressTable from "../images/photography/days-worth-dressing-up-for/08-table.webp";
+import romeColumns from "../images/photography/rome-in-stone/01-columns.webp";
+import romeHall from "../images/photography/rome-in-stone/02-hall.webp";
+import romeCross from "../images/photography/rome-in-stone/03-cross.webp";
+import waterDusk from "../images/photography/still-water/01-dusk.webp";
+import waterCastle from "../images/photography/still-water/02-castle.webp";
+import waterLake from "../images/photography/still-water/03-lake.webp";
+import waterKayak from "../images/photography/still-water/04-kayak.webp";
+import darkToast from "../images/photography/after-dark/01-toast.webp";
+import darkTable from "../images/photography/after-dark/02-table.webp";
+import darkCocktail from "../images/photography/after-dark/03-cocktail.webp";
+import darkSpread from "../images/photography/after-dark/04-spread.webp";
+import seasonAutumn from "../images/photography/a-table-for-every-season/01-autumn.webp";
+import seasonRolls from "../images/photography/a-table-for-every-season/02-rolls.webp";
+import seasonChristmas from "../images/photography/a-table-for-every-season/03-christmas.webp";
+import seasonNapkin from "../images/photography/a-table-for-every-season/04-napkin.webp";
+import seasonTulips from "../images/photography/a-table-for-every-season/05-tulips.webp";
 
 export type PhotoShape = "portrait" | "landscape" | "square";
 
@@ -31,8 +48,10 @@ export interface Photo {
   src?: string;
   /** Placeholder: what to shoot. Published: what the photo shows, for screen readers */
   alt: string;
-  /** portrait 3:4 and square take half the width, landscape 4:3 takes all of it */
+  /** portrait 3:4, square 1:1 or landscape 4:3 */
   shape: PhotoShape;
+  /** Width / height, only for photos cropped to something else */
+  ratio?: number;
   caption?: string;
 }
 
@@ -66,6 +85,54 @@ const published: PhotoSeries[] = [
       { src: dressBench, shape: "portrait", alt: "The couple rest on a long leather bench, her head on his shoulder and their eyes closed" },
       { src: dressTable, shape: "portrait", alt: "A dinner table laid with white candles, tulle, pearls, eucalyptus and dark green plates" },
       // Still to come: a couple before their wedding, and a birthday.
+    ],
+  },
+  {
+    slug: "rome-in-stone",
+    title: "Rome in Stone",
+    meta: "Rome · 2025",
+    statement: "Three old buildings, photographed from low down, the way you meet them on foot.",
+    photos: [
+      { src: romeColumns, shape: "portrait", alt: "The columns and carved front of the Pantheon, seen from below against a cloudy sky" },
+      { src: romeHall, shape: "portrait", ratio: 1156 / 1600, alt: "A flight of steps under a carved vault, leading up to a statue of a winged figure with four horses" },
+      { src: romeCross, shape: "portrait", ratio: 1379 / 1600, alt: "A tall dark cross inside the Colosseum under a grey sky" },
+    ],
+  },
+  {
+    slug: "still-water",
+    title: "Still Water",
+    meta: "Summer 2022",
+    statement: "Lakes, ponds and slow afternoons in a kayak.",
+    photos: [
+      { src: waterDusk, shape: "square", alt: "A picnic table and two gulls in silhouette by a lake at dusk, with house lights reflected in the water" },
+      { src: waterCastle, shape: "portrait", alt: "A white castle with red domes, mirrored in a pond between green trees" },
+      { src: waterLake, shape: "portrait", alt: "A sandy lake shore framed by pine branches, with someone sitting at a picnic table" },
+      { src: waterKayak, shape: "portrait", alt: "A person in a life jacket paddling a yellow kayak under trees, seen from behind" },
+    ],
+  },
+  {
+    slug: "after-dark",
+    title: "After Dark",
+    meta: "2025",
+    statement: "Dinners and drinks in whatever light the evening had left.",
+    photos: [
+      { src: darkToast, shape: "portrait", alt: "Two hands touching wine glasses above a funfair at sunset" },
+      { src: darkTable, shape: "square", alt: "A dark restaurant table with empty glasses, a menu and one small gold lamp" },
+      { src: darkCocktail, shape: "square", alt: "A hand holding a pale cocktail against a window at blue hour" },
+      { src: darkSpread, shape: "portrait", alt: "A table covered with small plates of dumplings, kimchi, vegetables and raw beef for grilling" },
+    ],
+  },
+  {
+    slug: "a-table-for-every-season",
+    title: "A Table for Every Season",
+    meta: "2022 - 2025",
+    statement: "Autumn leaves, December candles and the first tulips: the year, told by what is on the table.",
+    photos: [
+      { src: seasonAutumn, shape: "portrait", ratio: 1450 / 1600, alt: "A dinner table decorated with autumn leaves and small pumpkins under a warm lamp" },
+      { src: seasonRolls, shape: "portrait", ratio: 1143 / 1600, alt: "Fresh spring rolls around a bowl of dipping sauce, surrounded by autumn leaves" },
+      { src: seasonChristmas, shape: "portrait", alt: "A Christmas table with dark plates, white napkins and candles by a window at night" },
+      { src: seasonNapkin, shape: "portrait", alt: "A rolled napkin with a silver leaf ring on a dark plate, with candles behind it" },
+      { src: seasonTulips, shape: "portrait", alt: "A bunch of red and yellow tulips on a balcony above sparkling water" },
     ],
   },
 ];

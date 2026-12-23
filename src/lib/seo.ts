@@ -1,7 +1,7 @@
 import { blogPosts, type BlogPost } from "../data/blogPosts";
 import { FAQS } from "../data/faqs";
 import { otherProjects } from "../data/projects";
-import { hasPhotography } from "../data/photography";
+import { hasPhotography, photoSeries } from "../data/photography";
 import { caseStudies, type CaseStudy } from "../data/caseStudies";
 
 export const SITE_URL = "https://jensonng.github.io";
@@ -240,6 +240,19 @@ export function getPageMeta(pathname: string): PageMeta | null {
     };
   }
 
+  const seriesSlug = path.startsWith("/photography/") ? path.slice("/photography/".length) : null;
+  const series = seriesSlug ? photoSeries.find((s) => s.slug === seriesSlug) : undefined;
+  if (series) {
+    return {
+      path,
+      title: `${series.title} | Photography by Son Nguyen`,
+      description: clip(`${series.statement} ${series.photos.length} photos by Son Nguyen, shot on an iPhone.`),
+      image: DEFAULT_IMAGE,
+      type: "article",
+      jsonLd: base,
+    };
+  }
+
   const workSlug = path.startsWith("/work/") ? path.slice("/work/".length) : null;
   const study = workSlug ? caseStudies.find((c) => c.slug === workSlug) : undefined;
   if (study) {
@@ -274,6 +287,7 @@ export function getPageMeta(pathname: string): PageMeta | null {
 export function publicPaths(): string[] {
   return [
     ...STATIC_PAGES.map((p) => p.path),
+    ...photoSeries.map((s) => `/photography/${s.slug}`),
     ...caseStudies.map((c) => `/work/${c.slug}`),
     ...blogPosts.map((p) => `/blog/${p.slug}`),
   ];
