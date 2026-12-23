@@ -15,6 +15,15 @@
  * Get permission from anyone who can be recognised, and credit partners.
  */
 
+import dressArches from "../images/photography/days-worth-dressing-up-for/01-arches.webp";
+import dressLamp from "../images/photography/days-worth-dressing-up-for/02-lamp.webp";
+import dressHands from "../images/photography/days-worth-dressing-up-for/03-hands.webp";
+import dressInstantPhoto from "../images/photography/days-worth-dressing-up-for/04-instant-photo.webp";
+import dressStairs from "../images/photography/days-worth-dressing-up-for/05-stairs.webp";
+import dressDoorway from "../images/photography/days-worth-dressing-up-for/06-doorway.webp";
+import dressBench from "../images/photography/days-worth-dressing-up-for/07-bench.webp";
+import dressTable from "../images/photography/days-worth-dressing-up-for/08-table.webp";
+
 export type PhotoShape = "portrait" | "landscape" | "square";
 
 export interface Photo {
@@ -39,7 +48,27 @@ export interface PhotoSeries {
   photos: Photo[];
 }
 
-const published: PhotoSeries[] = [];
+const published: PhotoSeries[] = [
+  {
+    // The people in these photos agreed to be shown, without names. Keep names out
+    // of captions, alt text and file names.
+    slug: "days-worth-dressing-up-for",
+    title: "Days Worth Dressing Up For",
+    meta: "Stockholm · 2026",
+    statement: "Portraits of people on the days they want to remember, starting with a wedding in low November sun.",
+    photos: [
+      { src: dressArches, shape: "portrait", alt: "A couple in wedding clothes face each other under a row of tall stone arches" },
+      { src: dressLamp, shape: "portrait", alt: "The couple stand together beneath a glowing shell-shaped wall lamp" },
+      { src: dressHands, shape: "portrait", alt: "Close-up of the couple holding hands while the officiant reads from an open folder" },
+      { src: dressInstantPhoto, shape: "portrait", alt: "The couple hold an instant photo of themselves towards the camera, their faces soft behind it" },
+      { src: dressStairs, shape: "portrait", alt: "The couple embrace at the foot of a wide stone staircase, lit from one side" },
+      { src: dressDoorway, shape: "portrait", alt: "The bride, in a white ao dai and veil, smiles up at the groom beside a doorway" },
+      { src: dressBench, shape: "portrait", alt: "The couple rest on a long leather bench, her head on his shoulder and their eyes closed" },
+      { src: dressTable, shape: "portrait", alt: "A dinner table laid with white candles, tulle, pearls, eucalyptus and dark green plates" },
+      // Still to come: a couple before their wedding, and a birthday.
+    ],
+  },
+];
 
 // `import.meta.env.DEV` is false in the production build, so this whole list is removed from it.
 const drafts: PhotoSeries[] = import.meta.env.DEV ? [
