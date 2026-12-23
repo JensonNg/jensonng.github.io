@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { to: "/blog", label: "Blog" },
 ];
 
-const SOCIAL_LINKS = [
+export const SOCIAL_LINKS = [
   { href: "https://www.linkedin.com/in/soninsthlm/", label: "LinkedIn", Icon: Linkedin, external: true },
   { href: "https://instagram.com/foodstuckers.sthlm", label: "Instagram", Icon: Instagram, external: true },
   { href: "mailto:sonngoc.nguyen@hyperisland.se", label: "Email", Icon: Mail, external: false },

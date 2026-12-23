@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Camera } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { SOCIAL_LINKS } from "../components/Header";
 import { RichText } from "../components/RichText";
 import { SidewaysTrack } from "../components/SidewaysTrack";
 import { hasPhotography, isDraftSeries, photoSeries, type Photo, type PhotoSeries, type PhotoShape } from "../data/photography";
@@ -52,6 +53,23 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main>{children}</main>
+      <footer className="relative flex flex-col items-center gap-2 border-t border-border bg-black px-4 py-8">
+        <ul className="m-0 flex list-none gap-3 p-0">
+          {SOCIAL_LINKS.map(({ href, label, Icon, external }) => (
+            <li key={label}>
+              <a
+                href={href}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                aria-label={label}
+                className="inline-flex size-11 items-center justify-center rounded-full border border-border text-white transition-colors hover:border-primary hover:text-primary"
+              >
+                <Icon aria-hidden="true" className="size-5" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-muted-foreground">&copy; {new Date().getFullYear()} Son Nguyen</p>
+      </footer>
     </div>
   );
 }
