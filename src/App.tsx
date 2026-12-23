@@ -6,6 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { AboutPage } from "./pages/AboutPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ContactPage } from "./pages/ContactPage";
+import { PhotographyPage } from "./pages/PhotographyPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import BrandBookPage from "./pages/BrandBookPage";
@@ -25,14 +26,20 @@ function ScrollToTop() {
 }
 
 export function AppContent() {
+  const { pathname } = useLocation();
+  // Photos need a neutral background, so the gold glow stays off their page.
+  const showGlow = !pathname.startsWith("/photography");
+
   return (
-    <div className="min-h-screen relative overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-clip">
       {/* Ambient glow orbs - Solar Amber radial glows */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/8 blur-[120px] motion-safe:animate-pulse" style={{ animationDuration: '8s' }} />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-primary/5 blur-[100px] motion-safe:animate-pulse" style={{ animationDuration: '12s' }} />
-        <div className="absolute top-[40%] left-[30%] w-[400px] h-[400px] rounded-full bg-secondary/4 blur-[140px] motion-safe:animate-pulse" style={{ animationDuration: '10s' }} />
-      </div>
+      {showGlow && (
+        <div className="fixed inset-0 pointer-events-none z-0">
+          <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-primary/8 blur-[120px] motion-safe:animate-pulse" style={{ animationDuration: '8s' }} />
+          <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-primary/5 blur-[100px] motion-safe:animate-pulse" style={{ animationDuration: '12s' }} />
+          <div className="absolute top-[40%] left-[30%] w-[400px] h-[400px] rounded-full bg-secondary/4 blur-[140px] motion-safe:animate-pulse" style={{ animationDuration: '10s' }} />
+        </div>
+      )}
 
       <div className="relative z-10">
         <Head />
@@ -43,6 +50,7 @@ export function AppContent() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/work/:slug" element={<CaseStudyPage />} />
+          <Route path="/photography" element={<PhotographyPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/cv" element={<Navigate to="/about#cv" replace />} />
           <Route path="/services" element={<ServicesPage />} />

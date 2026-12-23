@@ -1,6 +1,7 @@
 import { blogPosts, type BlogPost } from "../data/blogPosts";
 import { FAQS } from "../data/faqs";
 import { otherProjects } from "../data/projects";
+import { hasPhotography } from "../data/photography";
 import { caseStudies, type CaseStudy } from "../data/caseStudies";
 
 export const SITE_URL = "https://jensonng.github.io";
@@ -54,6 +55,17 @@ export const STATIC_PAGES: StaticPage[] = [
       "Case studies and projects by Son Nguyen, from the Alfred for Banks AI launch at Mitigram to campaigns that reached 350K people for social enterprises in Vietnam.",
     summary: "case studies and projects with roles, periods and results",
   },
+  ...(hasPhotography
+    ? [
+        {
+          path: "/photography",
+          title: "iPhone Photography - Son Nguyen",
+          description:
+            "Photo series by Son Nguyen, shot on an iPhone: real places, food and people, in the light that was there.",
+          summary: "photo series shot on an iPhone",
+        },
+      ]
+    : []),
   {
     path: "/services",
     title: "Services - Son Nguyen",

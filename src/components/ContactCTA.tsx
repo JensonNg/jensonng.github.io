@@ -1,7 +1,15 @@
 import { ArrowRight, Linkedin } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export function ContactCTA() {
+interface ContactCTAProps {
+  title?: string;
+  lead?: string;
+}
+
+export function ContactCTA({
+  title = "Have a complex product that needs a clear story?",
+  lead = "Tell me what you are building and where it needs to go.",
+}: ContactCTAProps) {
   return (
     <section className="px-4 py-16 md:pb-24">
       <div className="container mx-auto max-w-6xl">
@@ -13,10 +21,10 @@ export function ContactCTA() {
           <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-ink">Let's work together</p>
             <h2 className="text-3xl md:text-4xl font-medium leading-[1.15]">
-              Have a complex product that needs a clear story?
+              {title}
             </h2>
             <p className="text-base md:text-lg text-muted-foreground">
-              Tell me what you are building and where it needs to go.
+              {lead}
             </p>
             <div className="mt-2 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
               <Link

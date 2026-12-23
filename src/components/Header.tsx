@@ -4,11 +4,13 @@ import { useTheme } from "../hooks/useTheme";
 import { Linkedin, Mail, Instagram, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { hasPhotography } from "../data/photography";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/projects", label: "Projects" },
+  ...(hasPhotography ? [{ to: "/photography", label: "Photography" }] : []),
   { to: "/services", label: "Services" },
   { to: "/blog", label: "Blog" },
 ];
@@ -68,7 +70,7 @@ export function Header() {
           </Link>
         </div>
 
-        <nav className="hidden md:flex items-center gap-8" aria-label="Main">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-8" aria-label="Main">
           {NAV_LINKS.map(({ to, label }) => (
             <Link
               key={to}
@@ -83,13 +85,14 @@ export function Header() {
           ))}
         </nav>
 
+        {/* Tablets have no room for the social icons next to the menu; the footer has them too. */}
         <div className="hidden md:flex items-center gap-2">
           {SOCIAL_LINKS.map(({ href, label, Icon, external }) => (
             <a
               key={label}
               href={href}
               {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="hidden lg:inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label={label}
             >
               <Icon className="w-4 h-4" />
